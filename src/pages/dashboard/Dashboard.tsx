@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Package, Users, FileText, TrendingUp, AlertTriangle, DollarSign } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Package, Users, FileText, TrendingUp, AlertTriangle, DollarSign, ArrowRight } from 'lucide-react';
 import { formatCurrency } from '../../utils';
 import { urunService, depoService, cariService, belgeService, stokService } from '../../services/api';
 
@@ -66,6 +67,7 @@ const StatCard: React.FC<StatCardProps> = ({
 };
 
 export const Dashboard: React.FC = () => {
+  const navigate = useNavigate();
   const [stats, setStats] = useState({
     urunSayisi: 0,
     cariSayisi: 0,
@@ -83,7 +85,6 @@ export const Dashboard: React.FC = () => {
     try {
       setLoading(true);
       
-      // Paralel olarak tüm verileri çek
       const [urunler, cariler, belgeler, stokOzetler] = await Promise.all([
         urunService.getAll().catch(() => []),
         cariService.getAll().catch(() => ({ items: [] })),
@@ -91,7 +92,6 @@ export const Dashboard: React.FC = () => {
         stokService.getOzet().catch(() => []),
       ]);
 
-      // İstatistikleri hesapla
       const satirBelgeler = Array.isArray(belgeler) ? belgeler : belgeler.items || [];
       const satirCariler = Array.isArray(cariler) ? cariler : cariler.items || [];
       
@@ -106,7 +106,6 @@ export const Dashboard: React.FC = () => {
         toplamSatis: toplamSatis,
       });
 
-      // Düşük stokları bul (miktar < 5)
       const dusukStoklar = stokOzetler
         .filter((s: any) => s.miktar < 5)
         .slice(0, 3);
@@ -156,7 +155,7 @@ export const Dashboard: React.FC = () => {
         />
       </div>
 
-      {/* Satış Trendi */}
+      {/* Satış Trendi ve Son Aktiviteler */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -193,7 +192,7 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Düşük Stok Uyarısı */}
+      {/* Düşük Stok ve Hızlı İşlemler */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <div className="flex items-center justify-between mb-4">
@@ -234,17 +233,43 @@ export const Dashboard: React.FC = () => {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
           <h3 className="text-lg font-medium text-gray-900 mb-4">Hızlı İşlemler</h3>
           <div className="space-y-3">
-            <button className="w-full text-left px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-md transition-colors">
-              <p className="font-medium text-blue-900">Yeni Ürün Ekle</p>
-              <p className="text-sm text-blue-600">Ürünler sayfasına git</p>
+            <button 
+              onClick={() => navigate('/urunler')}
+              className="w-full text-left px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-md transition-colors group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-blue-900">Yeni Ürün Ekle</p>
+                  <p className="text-sm text-blue-600">Ürünler sayfasına git</p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-blue-600 group-hover:translate-x-1 transition-transform" />
+              </div>
             </button>
-            <button className="w-full text-left px-4 py-3 bg-green-50 hover:bg-green-100 rounded-md transition-colors">
-              <p className="font-medium text-green-900">Satış Belgesi Oluştur</p>
-              <p className="text-sm text-green-600">Belgeler sayfasına git</p>
+            
+            <button 
+              onClick={() => navigate('/belgeler')}
+              className="w-full text-left px-4 py-3 bg-green-50 hover:bg-green-100 rounded-md transition-colors group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-green-900">Satış Belgesi Oluştur</p>
+                  <p className="text-sm text-green-600">Belgeler sayfasına git</p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-green-600 group-hover:translate-x-1 transition-transform" />
+              </div>
             </button>
-            <button className="w-full text-left px-4 py-3 bg-purple-50 hover:bg-purple-100 rounded-md transition-colors">
-              <p className="font-medium text-purple-900">Cari Ekle</p>
-              <p className="text-sm text-purple-600">Cariler sayfasına git</p>
+            
+            <button 
+              onClick={() => navigate('/cariler')}
+              className="w-full text-left px-4 py-3 bg-purple-50 hover:bg-purple-100 rounded-md transition-colors group"
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-purple-900">Cari Ekle</p>
+                  <p className="text-sm text-purple-600">Cariler sayfasına git</p>
+                </div>
+                <ArrowRight className="w-5 h-5 text-purple-600 group-hover:translate-x-1 transition-transform" />
+              </div>
             </button>
           </div>
         </div>
